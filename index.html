@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Generate strong, random passwords in your browser with Cipherly. Choose the length and character types, then copy with one click."
+    />
+    <meta name="theme-color" content="#070b16" />
+    <title>Cipherly — Secure Password Generator</title>
+
+    <!-- Inline SVG favicon: no extra files or external requests needed. -->
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1020'/%3E%3Cpath d='M32 10 15 16.5v12.2C15 39.5 22.1 48.8 32 51.5c9.9-2.7 17-12 17-22.8V16.5L32 10Z' fill='none' stroke='%238b7cff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='m24.5 31 5.2 5.2 9.8-10.6' fill='none' stroke='%235eead4' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Decorative background glows (purely visual). -->
+    <div class="orb orb--violet" aria-hidden="true"></div>
+    <div class="orb orb--cyan" aria-hidden="true"></div>
+
+    <!--
+      SVG icon sprite.
+      Each <symbol> is reused below with <use href="#icon-name">, so the icons
+      stay crisp and consistent without an icon library or extra requests.
+    -->
+    <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.5 7.5 9.5 4.4-1 7.5-4.9 7.5-9.5V6L12 3Z" />
+        <path d="m9 12 2.1 2.1L15.2 10" />
+      </symbol>
+      <symbol id="icon-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="16" height="16" rx="4.5" />
+        <circle cx="9" cy="9" r="1" fill="currentColor" stroke="none" />
+        <circle cx="15" cy="9" r="1" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+        <circle cx="9" cy="15" r="1" fill="currentColor" stroke="none" />
+        <circle cx="15" cy="15" r="1" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m3 3 18 18" />
+        <path d="M10.6 5.2A10.8 10.8 0 0 1 12 5c5 0 8.5 4.2 9.5 7-.4 1.1-1.1 2.5-2.2 3.8" />
+        <path d="M6.2 6.8C4.3 8.2 3.1 10.2 2.5 12c1 2.8 4.5 7 9.5 7 1.5 0 2.8-.3 4-.9" />
+        <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+      </symbol>
+      <symbol id="icon-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h9" /><path d="M19 7h1" /><circle cx="16" cy="7" r="2.2" />
+        <path d="M4 17h3" /><path d="M13 17h7" /><circle cx="10" cy="17" r="2.2" />
+        <path d="M4 12h7" /><path d="M17 12h3" /><circle cx="14" cy="12" r="2.2" />
+      </symbol>
+      <symbol id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" />
+        <path d="M4 4v4h4" />
+        <path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" />
+        <path d="M20 20v-4h-4" />
+      </symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="11" height="11" rx="2.5" />
+        <path d="M15 5V4.5A1.5 1.5 0 0 0 13.5 3h-9A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H5" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m5 12.5 4.5 4.5L19 7.5" />
+      </symbol>
+      <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.3 4.3 2.7 17.5a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0Z" />
+        <path d="M12 9v4" /><path d="M12 16.5h.01" />
+      </symbol>
+    </svg>
+
+    <main class="app-shell">
+      <!-- Left panel: brand story and security highlights (desktop). -->
+      <section class="intro" aria-labelledby="hero-title">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">
+            <svg class="icon"><use href="#icon-shield"></use></svg>
+          </span>
+          <span class="brand__text">
+            <span class="brand__name">Cipherly</span>
+            <span class="brand__tag">Password Studio</span>
+          </span>
+        </div>
+
+        <div class="intro__content">
+          <p class="intro__eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> Simple. Random. Yours.</p>
+          <h1 id="hero-title">Forge <span class="text-gradient">stronger</span> passwords.</h1>
+          <p class="intro__lead">
+            Create random, hard-to-crack passwords in seconds — right in your browser, with nothing to install.
+          </p>
+
+          <ul class="features" aria-label="Why use Cipherly">
+            <li class="feature">
+              <span class="feature__icon" aria-hidden="true"><svg class="icon"><use href="#icon-dice"></use></svg></span>
+              <div>
+                <p class="feature__title">Cryptographic randomness</p>
+                <p class="feature__text">Powered by your browser's Web Crypto API.</p>
+              </div>
+            </li>
+            <li class="feature">
+              <span class="feature__icon" aria-hidden="true"><svg class="icon"><use href="#icon-eye-off"></use></svg></span>
+              <div>
+                <p class="feature__title">Private by design</p>
+                <p class="feature__text">Generated locally. Never stored, never sent.</p>
+              </div>
+            </li>
+            <li class="feature">
+              <span class="feature__icon" aria-hidden="true"><svg class="icon"><use href="#icon-sliders"></use></svg></span>
+              <div>
+                <p class="feature__title">Made to fit</p>
+                <p class="feature__text">Set your length and mix four character types.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <p class="intro__foot">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          Works offline — no accounts, no tracking.
+        </p>
+      </section>
+
+      <!-- Right panel: the working password generator. -->
+      <section class="workspace" aria-labelledby="generator-title">
+        <header class="workspace__header">
+          <div>
+            <p class="section-kicker">Password generator</p>
+            <h2 id="generator-title">Build your password</h2>
+          </div>
+          <span class="privacy-badge">
+            <span class="privacy-badge__dot" aria-hidden="true"></span>
+            Local &amp; private
+          </span>
+        </header>
+        <!-- Password output and live strength meter. -->
+        <div class="password-panel" id="passwordPanel" data-level="strong">
+          <div class="password-panel__top">
+            <span class="field-label" id="passwordLabel">Your password</span>
+            <span class="entropy-badge" id="entropyBadge" title="Estimated entropy in bits — higher is stronger">103 bits</span>
+          </div>
+
+          <div
+            class="password-value"
+            id="passwordDisplay"
+            role="textbox"
+            aria-readonly="true"
+            aria-labelledby="passwordLabel"
+            tabindex="0"
+            spellcheck="false"
+          >Generating…</div>
+
+          <div class="strength">
+            <div class="strength__row">
+              <span class="field-label">Strength</span>
+              <span class="strength-badge" id="strengthBadge" data-level="strong" aria-live="polite">Strong</span>
+            </div>
+            <div class="strength-bar" id="strengthBar" data-level="strong" aria-hidden="true">
+              <span class="strength-bar__segment"></span>
+              <span class="strength-bar__segment"></span>
+              <span class="strength-bar__segment"></span>
+            </div>
+            <p class="strength-hint" id="strengthHint">Excellent resistance to guessing. This one is ready to use.</p>
+          </div>
+        </div>
+
+        <!-- Length slider (8–32 characters). -->
+        <div class="length-control">
+          <div class="control-head">
+            <label for="lengthSlider" class="control-label">Password length</label>
+            <output for="lengthSlider" id="lengthValue" class="length-value">16</output>
+          </div>
+          <input
+            type="range"
+            id="lengthSlider"
+            class="slider"
+            min="8"
+            max="32"
+            step="1"
+            value="16"
+            aria-label="Password length in characters"
+          />
+          <div class="slider-scale" aria-hidden="true">
+            <span>8</span>
+            <span>16</span>
+            <span>24</span>
+            <span>32</span>
+          </div>
+        </div>
+
+        <!-- Character type checkboxes. Each native checkbox is styled as a card. -->
+        <fieldset class="types">
+          <legend class="control-label">Character types</legend>
+          <div class="types__grid">
+            <label class="option option--uppercase">
+              <input class="option__input" type="checkbox" id="uppercase" checked />
+              <span class="option__card">
+                <span class="option__symbol" aria-hidden="true">AA</span>
+                <span class="option__copy">
+                  <span class="option__name">Uppercase</span>
+                  <span class="option__hint">A–Z</span>
+                </span>
+                <span class="option__check" aria-hidden="true">
+                  <svg class="icon"><use href="#icon-check"></use></svg>
+                </span>
+              </span>
+            </label>
+
+            <label class="option option--lowercase">
+              <input class="option__input" type="checkbox" id="lowercase" checked />
+              <span class="option__card">
+                <span class="option__symbol" aria-hidden="true">aa</span>
+                <span class="option__copy">
+                  <span class="option__name">Lowercase</span>
+                  <span class="option__hint">a–z</span>
+                </span>
+                <span class="option__check" aria-hidden="true">
+                  <svg class="icon"><use href="#icon-check"></use></svg>
+                </span>
+              </span>
+            </label>
+
+            <label class="option option--numbers">
+              <input class="option__input" type="checkbox" id="numbers" checked />
+              <span class="option__card">
+                <span class="option__symbol" aria-hidden="true">01</span>
+                <span class="option__copy">
+                  <span class="option__name">Numbers</span>
+                  <span class="option__hint">0–9</span>
+                </span>
+                <span class="option__check" aria-hidden="true">
+                  <svg class="icon"><use href="#icon-check"></use></svg>
+                </span>
+              </span>
+            </label>
+
+            <label class="option option--symbols">
+              <input class="option__input" type="checkbox" id="symbols" checked />
+              <span class="option__card">
+                <span class="option__symbol" aria-hidden="true">!?</span>
+                <span class="option__copy">
+                  <span class="option__name">Symbols</span>
+                  <span class="option__hint">!@#$…</span>
+                </span>
+                <span class="option__check" aria-hidden="true">
+                  <svg class="icon"><use href="#icon-check"></use></svg>
+                </span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- Warning shown when every character type is unchecked. -->
+        <p class="form-message" id="formMessage" role="alert" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
+          <span id="formMessageText">Select at least one character type to generate a password.</span>
+        </p>
+
+        <!-- Primary actions. -->
+        <div class="actions">
+          <button type="button" class="btn btn--primary" id="generateBtn">
+            <svg class="icon btn__icon" id="generateIcon" aria-hidden="true">
+              <use href="#icon-refresh"></use>
+            </svg>
+            <span>Generate Password</span>
+          </button>
+          <button type="button" class="btn btn--secondary" id="copyBtn">
+            <svg class="icon btn__icon copy-icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+            <svg class="icon btn__icon check-icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+            <span id="copyBtnText">Copy Password</span>
+          </button>
+        </div>
+        <p class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
